@@ -1,99 +1,36 @@
-import os
-import logging
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes
+from telegram.ext import Application, CommandHandler, ContextTypes
+import os
 
-# Logging configuration
-logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
-)
-logger = logging.getLogger(__name__)
+BOT_TOKEN = os.environ.get("BOT_TOKEN")
 
-# Read Token from environment variable (configured in Railway)
-TOKEN = os.environ.get("BOT_TOKEN")
-if not TOKEN:
-    raise SystemExit("BOT_TOKEN environment variable is not set")
+# Safe path to the image in the same folder as bot.py
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+PHOTO_PATH = os.path.join(BASE_DIR, "win88.jpg")
 
+WELCOME_TEXT = """🔔បើកអាខោនឥឡូវនេះ ថែមជូន100% ភ្លាមៗ!
 
-# ========== /start welcome message ==========
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+🔗បង្កើតអាខោន: https://t.me/CS1BETgame?start=telegram"""
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    # Put the same link under the message as a press button
     keyboard = [
-        [
-            InlineKeyboardButton("⚽ Football", callback_data="football"),
-            InlineKeyboardButton("🏀 Basketball", callback_data="basketball"),
-        ],
-        [
-            InlineKeyboardButton("🎾 Tennis", callback_data="tennis"),
-            InlineKeyboardButton("📰 General News", callback_data="news"),
-        ],
+        [InlineKeyboardButton("បង្កើតអាខោន", url="https://t.me/CS1BETgame?start=telegram")]
     ]
     reply_markup = InlineKeyboardMarkup(keyboard)
 
-    await update.message.reply_text(
-        "Welcome to Sports News! ⚽🏀\n\n"
-        "Get the latest scores, match updates, and sports news.\n"
-        "Please choose a sport:",
-        reply_markup=reply_markup,
-    )
-
-
-# ========== Button callback handler ==========
-async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    query = update.callback_query
-    # Must call answer(), otherwise the button will keep loading on the user's end
-    await query.answer()
-
-    sport = query.data
-
-    # Static sample text here; can be replaced with a sports data API
-    if sport == "football":
-        text = (
-            "⚽ Football News\n\n"
-            "• Premier League: Man City 2-1 Arsenal\n"
-            "• La Liga: Real Madrid 3-0 Getafe\n"
-            "• Serie A: Inter 1-0 Juventus\n\n"
-            "Send /start to return to the main menu"
-        )
-    elif sport == "basketball":
-        text = (
-            "🏀 Basketball News\n\n"
-            "• NBA: Lakers 112-108 Warriors\n"
-            "• NBA: Celtics 120-105 Heat\n"
-            "• CBA: Liaoning 98-92 Guangdong\n\n"
-            "Send /start to return to the main menu"
-        )
-    elif sport == "tennis":
-        text = (
-            "🎾 Tennis News\n\n"
-            "• ATP: Djokovic advances to the quarterfinals\n"
-            "• WTA: Swiatek wins 2-0\n"
-            "• Chinese player: Zheng Qinwen's next match\n\n"
-            "Send /start to return to the main menu"
-        )
-    else:
-        text = (
-            "📰 General Sports News\n\n"
-            "• Latest updates on Olympic qualifiers\n"
-            "• World Athletics Championships selection news\n"
-            "• Esports Asian Games events announced\n\n"
-            "Send /start to return to the main menu"
+    # Send photo with the welcome text as caption + the button underneath
+    with open(PHOTO_PATH, "rb") as photo:
+        await update.message.reply_photo(
+            photo=photo,
+            caption=WELCOME_TEXT,
+            reply_markup=reply_markup
         )
 
-    # Edit the original message, replacing it with the news content
-    await query.edit_message_text(text=text)
-
-
-# ========== Startup entry point ==========
-def main() -> None:
-    app = ApplicationBuilder().token(TOKEN).build()
-
+def main():
+    app = Application.builder().token(BOT_TOKEN).build()
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(CallbackQueryHandler(button_callback))
-
-    logger.info("Bot started, polling...")
-    app.run_polling()
-
+    app.run_polling(allowed_updates=Update.ALL_TYPES)
 
 if __name__ == "__main__":
     main()
