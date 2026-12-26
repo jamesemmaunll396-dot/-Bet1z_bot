@@ -6,7 +6,7 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN")
 
 # Safe path to the image in the same folder as bot.py
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PHOTO_PATH = os.path.join(BASE_DIR, "win88.jpg")
+PHOTO_PATH = os.path.join(BASE_DIR, "1bet.jpg")
 
 WELCOME_TEXT = """🔔បើកអាខោនឥឡូវនេះ ថែមជូន100% ភ្លាមៗ!
 
